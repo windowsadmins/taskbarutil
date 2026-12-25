@@ -9,7 +9,7 @@ public static class ResetCommand
     {
         var noRestartOption = new Option<bool>("--no-restart", "Do not restart explorer after resetting");
 
-        var command = new Command("reset", "Remove policy and restore default taskbar")
+        var command = new Command("reset", "Remove the policy and layout config and let Windows rebuild its default taskbar. Does not bring back earlier pins")
         {
             noRestartOption
         };
@@ -42,12 +42,18 @@ public static class ResetCommand
                 Log.Info($"reset: deleted {EnvironmentInfo.ConfigFilePath}");
             }
 
-            // Clear Taskband to force rebuild from remaining shortcuts
-            if (TaskbarWriter.Restore(verbose))
+            // Clear Taskband so Windows rebuilds it. Nothing from before "apply" is
+            // saved, so there is no earlier pin set to put back.
+            if (TaskbarWriter.ClearTaskband(verbose))
+            {
+                Console.WriteLine("Taskband registry cleared (will rebuild on explorer restart).");
                 Log.Info("reset: Taskband registry cleared");
+            }
             else
-                Log.Warn("reset: Taskband registry could not be fully restored");
-            Console.WriteLine("Taskband registry cleared (will rebuild on explorer restart).");
+            {
+                Log.Warn("reset: Taskband registry could not be cleared");
+                Environment.ExitCode = 1;
+            }
 
             if (!noRestart)
             {
@@ -57,7 +63,7 @@ public static class ResetCommand
             }
 
             Console.WriteLine();
-            Console.WriteLine("Taskbar reset. Default pins should be restored.");
+            Console.WriteLine("Taskbar reset. Windows rebuilds its default pins; pins from before 'apply' are not restored.");
             Log.Info("reset: completed");
 
         }, noRestartOption, verboseOption, dryRunOption);
