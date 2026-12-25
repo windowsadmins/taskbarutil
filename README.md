@@ -32,7 +32,7 @@ Commands:
   remove <app>  Remove an app from the taskbar layout config
   show          Display the current layout config (XML)
   apply         Apply the layout config via local policy
-  reset         Remove policy and restore default taskbar
+  reset         Remove policy and return to the default taskbar
 
 Options:
   -v, --verbose   Enable verbose output
@@ -111,7 +111,7 @@ TaskbarUtil stores its config at `%LocalAppData%\TaskbarUtil\LayoutModification.
 
 The XML must include `Version="1"` on the `LayoutModificationTemplate` root element -- without it, Windows silently ignores the entire file.
 
-Running `reset` removes these values, clears the caches, and restarts explorer to restore the default taskbar.
+Running `reset` removes these values and the layout config, clears the caches, and restarts explorer so Windows rebuilds its default taskbar. It is not an undo: pins that were on the taskbar before `apply` are not saved and do not come back.
 
 ## Supported Apps
 
